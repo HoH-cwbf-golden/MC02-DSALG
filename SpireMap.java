@@ -1,264 +1,292 @@
 import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.Queue;
 import java.util.Random;
 
 public class SpireMap {
+    public static final int ROWS = 8;
+    public static final int COLS = 12;
 
-    static final int ROWS = 8; //   [0 - 7]
-    static final int COLS = 12; //  [0 - 11]
+    public static final String ENEMY = "ENEMY";
+    public static final String MYSTERY = "MYSTERY";
+    public static final String TREASURE = "TREASURE";
+    public static final String REST = "REST";
+    public static final String MERCHANT = "MERCHANT";
 
-    static final String ENEMY = "ENEMY";
-    static final String MYSTERY = "MYSTERY";
-    static final String TREASURE = "TREASURE";
-    static final String REST = "REST";
-    static final String MERCHANT = "MERCHANT";
-
-    private Node[][] map;
-    private ArrayList<Node> allNodes;
-    // Class fields (add these near the top of SpireMap)
-    private ArrayList<ArrayList<Integer>> adjacencyList;
+    private final Node[][] map;
+    private final ArrayList<Node> allNodes;
+    private final ArrayList<ArrayList<Integer>> adjacencyList;
     private int[][] adjacencyMatrix;
+    private final Random rand;
+    private int nextId;
 
-    Random rand = new Random();
+    public SpireMap() {
+        this.map = new Node[ROWS][COLS];
+        this.allNodes = new ArrayList<>();
+        this.adjacencyList = new ArrayList<>();
+        this.adjacencyMatrix = new int[0][0];
+        this.rand = new Random();
+        this.nextId = 0;
+    }
 
+    // 1. Map & Node Generation ---------------------------------------------------------
     public void generateMap() {
-        this.spawnNode();
-        this.setupAdjacencyList();
-        this.connectRows();
+        this.clearMapData();
+
+        this.spawnRow(0);
+        for (int r = 0; r < ROWS - 1; r++) {
+            this.spawnRow(r + 1);
+            this.connectAdjacentRows(r, r + 1);
+        }
+
         this.buildAdjacencyMatrix();
     }
 
-    //1. Making the Map-------------------------------------------------------------------------
-    public void spawnNode(){
-        this.map = new Node[ROWS][COLS];
-        this.allNodes = new ArrayList<>();
-        this.allNodes.clear();
-
-        int nextID = 0;
-
-        // Placing the amount of nodes for each rows
+    private void clearMapData() {
         for (int r = 0; r < ROWS; r++) {
-            int count = 0;
-
-            if (r == 0 || r == ROWS - 1) // ROW 0 and ROW 7
-                count = rand.nextInt(3) + 3; // (0 to 2) + 3 = 3, 4, or 5
-            else // ROW 1 to ROW 6
-                count = rand.nextInt(12) + 1; // (0 to 11) + 1 = 1 to 12
-
-            int[] chosenCols = pickSelectedColumns(count);
-
-            for (int i = 0; i < chosenCols.length; i++){
-                int c = chosenCols[i];
-                String type = chooseRoomType(r,c);
-                Node node = new Node(nextID, r,c, type);
-
-                this.map[r][c] = node;
-                this.allNodes.add(node);
-                nextID++;
+            for (int c = 0; c < COLS; c++) {
+                this.map[r][c] = null;
             }
         }
+        this.allNodes.clear();
+        this.adjacencyList.clear();
+        this.adjacencyMatrix = new int[0][0];
+        this.nextId = 0;
     }
 
-    public int[] pickSelectedColumns(int count){
-        boolean[] occupied = new boolean[COLS]; // 0 to 11 boolean array
-        int picked = 0;
-
-        while (picked < count) { // assign which columns has a filled node
-            int slot = rand.nextInt(COLS);
-            if (!occupied[slot]) {
-                occupied[slot] = true;
-                picked++;
-            }
+    private void spawnRow(int row) {
+        int count;
+        if (row == 0 || row == ROWS - 1) {
+            count = this.rand.nextInt(3) + 3; // 3 to 5 nodes on bottom and top rows
+        } else {
+            count = this.rand.nextInt(5) + 4; // 4 to 8 nodes on intermediate rows
         }
 
-        int [] result = new int[count]; // int array of amount of node in a column
-        int index = 0;
-        for (int n = 0; n < COLS; n++) {
-            if (occupied[n]){
-                result[index] = n;
-                index++;
-            }
-        }
-        return result;
-        /*
-            VISUAL
-            - count = 6 --> occupied == [0] [1] [2] [3] [4] [5] [6] [7] [8] [9] [10] [11]
-            - while picked < count == [0] [1/] [2] [3/] [4/] [5] [6/] [7] [8/] [9] [10/] [11]
-            - result == [][][][][][]
-            - for loop --> result == [1][3][4][6][8][10]
-         */
-    }
+        int[] selectedCols = this.pickSelectedColumns(count);
+        for (int i = 0; i < selectedCols.length; i++) {
+            int col = selectedCols[i];
+            String type = this.chooseRoomType(row);
+            Node node = new Node(this.nextId, row, col, type);
+            this.nextId++;
 
-    public String rollingRoomType(){
-        int roll = rand.nextInt(100);
-        String type;
-
-        if (roll < 40)
-            type = ENEMY;
-        else if (roll < 65)
-            type = MYSTERY;
-        else if (roll < 80)
-            type = TREASURE;
-        else if (roll < 95)
-            type = REST;
-        else
-            type = MERCHANT;
-
-        return type;
-    }
-
-    public boolean isRestrictedtype(String type){
-        boolean retVal = false;
-
-        if(type.equals(REST) || type.equals(TREASURE) || type.equals(MERCHANT)) {
-            retVal = true;
-        }
-
-        return retVal;
-    }
-
-    public boolean hasSameRestrictedBelow(int row, int col, String type){
-        boolean restricted = isRestrictedtype(type);
-        if (!restricted){
-            return false;
-        }
-
-        int belowRow = row - 1;
-        int prevCol = col - 1;
-        int aftCol = col + 1;
-
-        if (prevCol < 0)
-            prevCol = 0;
-        if (aftCol >= COLS)
-            aftCol = COLS - 1;
-
-        for (int c = prevCol; c <= aftCol; c++) { // checks the below adjacent if duplicate
-            Node belowNode = this.map[belowRow][c];
-            if (belowNode != null)
-                if (belowNode.getType().equals(type))
-                    return true;
-        }
-
-        return false;
-    }
-
-
-    public String chooseRoomType(int row, int col){
-        if (row == 0) // First Row
-            return ENEMY;
-        if (row == ROWS - 1) // Last Row
-            return REST;
-
-        String type = rollingRoomType();
-        int attempts = 0;
-
-        if (row == ROWS - 2){ // Second to Last
-            while (attempts < 10 && (hasSameRestrictedBelow(row, col, type) || type.equals(REST))){
-                type = rollingRoomType();
-                attempts++;
-            }
-            if (hasSameRestrictedBelow(row, col, type) || type.equals(REST)) {
-                return MYSTERY;
-            }
-            return type;
-        }
-
-        while (attempts < 10 && hasSameRestrictedBelow(row, col, type)) {
-            type = rollingRoomType();
-            attempts++;
-        }
-        if (hasSameRestrictedBelow(row, col, type)) {
-            return MYSTERY;
-        }
-
-        return type;
-    }
-
-
-
-    // 2. Adjacency List-----------------------------------------------------------------------
-    public void setupAdjacencyList() {
-        int totalNodes = this.allNodes.size();
-        this.adjacencyList = new ArrayList<>();
-
-        for (int i = 0; i < totalNodes; i++) {
+            this.map[row][col] = node;
+            this.allNodes.add(node);
             this.adjacencyList.add(new ArrayList<>());
         }
     }
 
-    public void connectRows() {
-        for (int r = 0; r < ROWS - 1; r++) {
-            ArrayList<Node> currentRow = this.getNodesInRow(r);
-            ArrayList<Node> nextRow = this.getNodesInRow(r + 1);
+    private int[] pickSelectedColumns(int count) {
+        int safeCount = count;
+        if (safeCount > COLS) {
+            safeCount = COLS;
+        }
 
-            int minNextIndex = 0;
+        int[] pool = new int[COLS];
+        for (int c = 0; c < COLS; c++) {
+            pool[c] = c;
+        }
 
-            for (int i = 0; i < currentRow.size(); i++) {
-                Node src = currentRow.get(i);
+        for (int i = 0; i < COLS; i++) {
+            int swapIdx = this.rand.nextInt(COLS);
+            int temp = pool[i];
+            pool[i] = pool[swapIdx];
+            pool[swapIdx] = temp;
+        }
 
-                // Find valid targets in nextRow within 2 columns and without crossing left
-                ArrayList<Integer> candidates = new ArrayList<>();
-                for (int j = minNextIndex; j < nextRow.size(); j++) {
-                    Node dst = nextRow.get(j);
-                    int colGap = dst.getCol() - src.getCol();
-                    if (colGap < 0) {
-                        colGap = -colGap;
-                    }
-                    if (colGap <= 2) {
-                        candidates.add(j);
+        int[] chosen = new int[safeCount];
+        for (int i = 0; i < safeCount; i++) {
+            chosen[i] = pool[i];
+        }
+
+        for (int i = 0; i < chosen.length; i++) {
+            for (int j = i + 1; j < chosen.length; j++) {
+                if (chosen[i] > chosen[j]) {
+                    int temp = chosen[i];
+                    chosen[i] = chosen[j];
+                    chosen[j] = temp;
+                }
+            }
+        }
+
+        return chosen;
+    }
+
+    private String chooseRoomType(int row) {
+        String roomType = ENEMY;
+        if (row == 0) {
+            roomType = ENEMY;
+        } else if (row == ROWS - 1) {
+            roomType = REST;
+        } else {
+            int roll = this.rand.nextInt(100);
+            if (roll < 45) {
+                roomType = ENEMY;
+            } else if (roll < 70) {
+                roomType = MYSTERY;
+            } else if (roll < 82) {
+                roomType = TREASURE;
+            } else if (roll < 92) {
+                roomType = MERCHANT;
+            } else {
+                roomType = REST;
+            }
+        }
+        return roomType;
+    }
+
+    // 2. Graph Edge Construction -------------------------------------------------------
+    private void connectAdjacentRows(int lowerRow, int upperRow) {
+        ArrayList<Node> currentRow = this.getNodesInRow(lowerRow);
+        ArrayList<Node> nextRow = this.getNodesInRow(upperRow);
+
+        int minNextIndex = 0;
+
+        for (int i = 0; i < currentRow.size(); i++) {
+            Node src = currentRow.get(i);
+
+            ArrayList<Integer> candidates = new ArrayList<>();
+            for (int j = minNextIndex; j < nextRow.size(); j++) {
+                Node dst = nextRow.get(j);
+                int gap = dst.getCol() - src.getCol();
+                if (gap < 0) {
+                    gap = -gap;
+                }
+                if (gap <= 2) {
+                    candidates.add(j);
+                }
+            }
+
+            if (!candidates.isEmpty()) {
+                int edgeCount = this.rand.nextInt(2) + 1;
+                if (edgeCount > candidates.size()) {
+                    edgeCount = candidates.size();
+                }
+
+                for (int k = 0; k < candidates.size(); k++) {
+                    int swapIdx = this.rand.nextInt(candidates.size());
+                    int temp = candidates.get(k);
+                    candidates.set(k, candidates.get(swapIdx));
+                    candidates.set(swapIdx, temp);
+                }
+
+                ArrayList<Integer> chosen = new ArrayList<>();
+                for (int k = 0; k < edgeCount; k++) {
+                    chosen.add(candidates.get(k));
+                }
+
+                for (int a = 0; a < chosen.size(); a++) {
+                    for (int b = a + 1; b < chosen.size(); b++) {
+                        if (chosen.get(a) > chosen.get(b)) {
+                            int temp = chosen.get(a);
+                            chosen.set(a, chosen.get(b));
+                            chosen.set(b, temp);
+                        }
                     }
                 }
 
-                if (candidates.size() > 0) {
-                    // Choose 1 or 2 outgoing edges (capped by available candidates)
-                    int edgeCount = this.rand.nextInt(2) + 1;
-                    if (edgeCount > candidates.size()) {
-                        edgeCount = candidates.size();
-                    }
+                for (int k = 0; k < chosen.size(); k++) {
+                    Node dst = nextRow.get(chosen.get(k));
+                    this.addEdge(src.getId(), dst.getId());
+                }
 
-                    // Shuffle candidates so picks are random
-                    for (int k = 0; k < candidates.size(); k++) {
-                        int swapIdx = this.rand.nextInt(candidates.size());
-                        int temp = candidates.get(k);
-                        candidates.set(k, candidates.get(swapIdx));
-                        candidates.set(swapIdx, temp);
-                    }
+                minNextIndex = chosen.get(chosen.size() - 1);
+            }
+        }
 
-                    // Take `edgeCount` items and sort them left-to-right
-                    ArrayList<Integer> chosen = new ArrayList<>();
-                    for (int k = 0; k < edgeCount; k++) {
-                        chosen.add(candidates.get(k));
-                    }
-                    for (int a = 0; a < chosen.size(); a++) {
-                        for (int b = a + 1; b < chosen.size(); b++) {
-                            if (chosen.get(a) > chosen.get(b)) {
-                                int temp = chosen.get(a);
-                                chosen.set(a, chosen.get(b));
-                                chosen.set(b, temp);
-                            }
-                        }
-                    }
+        // Pass 1: Connect unreached nodes within 2 columns without crossing existing edges
+        this.connectOrphans(currentRow, nextRow, 2);
 
-                    // Add edges from src to each chosen node on nextRow
-                    for (int k = 0; k < chosen.size(); k++) {
-                        Node dst = nextRow.get(chosen.get(k));
-                        this.addEdge(src.getId(), dst.getId());
-                    }
+        // Pass 2: Connect any remaining unreached nodes to closest source without crossing
+        this.connectOrphans(currentRow, nextRow, COLS);
+    }
 
-                    // Advance minNextIndex so later nodes on currentRow don't cross over
-                    minNextIndex = chosen.get(chosen.size() - 1);
+    private void connectOrphans(ArrayList<Node> currentRow, ArrayList<Node> nextRow, int maxGap) {
+        for (int j = 0; j < nextRow.size(); j++) {
+            Node target = nextRow.get(j);
+            boolean hasIncoming = false;
+
+            for (int i = 0; i < currentRow.size(); i++) {
+                Node src = currentRow.get(i);
+                if (this.adjacencyList.get(src.getId()).contains(target.getId())) {
+                    hasIncoming = true;
+                }
+            }
+
+            if (!hasIncoming) {
+                Node bestSrc = null;
+                int bestGap = COLS + 1;
+
+                for (int i = 0; i < currentRow.size(); i++) {
+                    Node src = currentRow.get(i);
+                    int gap = target.getCol() - src.getCol();
+                    if (gap < 0) {
+                        gap = -gap;
+                    }
+                    if (
+                            gap <= maxGap
+                                    && gap < bestGap
+                                    && !this.wouldCrossExistingEdge(currentRow, nextRow, src, target)
+                    ) {
+                        bestGap = gap;
+                        bestSrc = src;
+                    }
+                }
+
+                if (bestSrc != null) {
+                    this.addEdge(bestSrc.getId(), target.getId());
                 }
             }
         }
     }
 
-    public void addEdge(int fromId, int toId) {
+    private boolean wouldCrossExistingEdge(
+            ArrayList<Node> currentRow,
+            ArrayList<Node> nextRow,
+            Node newSrc,
+            Node newDst
+    ) {
+        boolean crosses = false;
+
+        for (int i = 0; i < currentRow.size(); i++) {
+            Node existingSrc = currentRow.get(i);
+            ArrayList<Integer> neighbors = this.adjacencyList.get(existingSrc.getId());
+
+            for (int k = 0; k < neighbors.size(); k++) {
+                Node existingDst = this.findNodeById(neighbors.get(k));
+                if (existingDst != null && existingDst.getRow() == newDst.getRow()) {
+                    if (existingSrc.getCol() < newSrc.getCol() && existingDst.getCol() > newDst.getCol()) {
+                        crosses = true;
+                    } else if (existingSrc.getCol() > newSrc.getCol() && existingDst.getCol() < newDst.getCol()) {
+                        crosses = true;
+                    }
+                }
+            }
+        }
+
+        return crosses;
+    }
+
+    private void addEdge(int fromId, int toId) {
         ArrayList<Integer> neighbors = this.adjacencyList.get(fromId);
         if (!neighbors.contains(toId)) {
             neighbors.add(toId);
         }
     }
 
-    public ArrayList<Node> getNodesInRow(int row) {
+    private void buildAdjacencyMatrix() {
+        int total = this.allNodes.size();
+        this.adjacencyMatrix = new int[total][total];
+
+        for (int fromId = 0; fromId < total; fromId++) {
+            ArrayList<Integer> neighbors = this.adjacencyList.get(fromId);
+            for (int i = 0; i < neighbors.size(); i++) {
+                int toId = neighbors.get(i);
+                this.adjacencyMatrix[fromId][toId] = 1;
+            }
+        }
+    }
+
+    private ArrayList<Node> getNodesInRow(int row) {
         ArrayList<Node> rowNodes = new ArrayList<>();
         for (int c = 0; c < COLS; c++) {
             if (this.map[row][c] != null) {
@@ -268,19 +296,208 @@ public class SpireMap {
         return rowNodes;
     }
 
-    // 3. Adjacency Matrix---------------------------------------------------------------------
-    public void buildAdjacencyMatrix() {
-        int totalNodes = this.allNodes.size();
-        this.adjacencyMatrix = new int[totalNodes][totalNodes];
+    private Node findNodeById(int targetId) {
+        Node found = null;
+        for (int i = 0; i < this.allNodes.size(); i++) {
+            Node n = this.allNodes.get(i);
+            if (n.getId() == targetId) {
+                found = n;
+            }
+        }
+        return found;
+    }
 
-        for (int fromId = 0; fromId < totalNodes; fromId++) {
-            ArrayList<Integer> neighbors = this.adjacencyList.get(fromId);
-            for (int i = 0; i < neighbors.size(); i++) {
-                int toId = neighbors.get(i);
-                this.adjacencyMatrix[fromId][toId] = 1;
+    // 3. Traversal Algorithms (DFS & BFS) ----------------------------------------------
+    public void runDfsFromStart() {
+        System.out.println("=== DFS TRAVERSAL (From Row 0 Start Nodes) ===");
+        int total = this.allNodes.size();
+        boolean[] visited = new boolean[total];
+        ArrayList<Integer> order = new ArrayList<>();
+
+        ArrayList<Node> startNodes = this.getNodesInRow(0);
+        for (int i = 0; i < startNodes.size(); i++) {
+            int startId = startNodes.get(i).getId();
+            if (!visited[startId]) {
+                this.dfsRecursive(startId, visited, order);
+            }
+        }
+
+        System.out.println("Visit order: " + order);
+        System.out.println();
+    }
+
+    private void dfsRecursive(int currentId, boolean[] visited, ArrayList<Integer> order) {
+        visited[currentId] = true;
+        order.add(currentId);
+
+        ArrayList<Integer> neighbors = this.adjacencyList.get(currentId);
+        for (int i = 0; i < neighbors.size(); i++) {
+            int nextId = neighbors.get(i);
+            if (!visited[nextId]) {
+                this.dfsRecursive(nextId, visited, order);
             }
         }
     }
-    //------------------------------------------------------------------------------------
-}
 
+    public void runBfsFromStart() {
+        System.out.println("=== BFS TRAVERSAL (From Row 0 Start Nodes) ===");
+        int total = this.allNodes.size();
+        boolean[] visited = new boolean[total];
+        Queue<Integer> queue = new LinkedList<>();
+        ArrayList<Integer> order = new ArrayList<>();
+
+        ArrayList<Node> startNodes = this.getNodesInRow(0);
+        for (int i = 0; i < startNodes.size(); i++) {
+            int startId = startNodes.get(i).getId();
+            if (!visited[startId]) {
+                visited[startId] = true;
+                queue.add(startId);
+            }
+        }
+
+        while (!queue.isEmpty()) {
+            int currentId = queue.poll();
+            order.add(currentId);
+
+            ArrayList<Integer> neighbors = this.adjacencyList.get(currentId);
+            for (int i = 0; i < neighbors.size(); i++) {
+                int nextId = neighbors.get(i);
+                if (!visited[nextId]) {
+                    visited[nextId] = true;
+                    queue.add(nextId);
+                }
+            }
+        }
+
+        System.out.println("Visit order: " + order);
+        System.out.println();
+    }
+
+    // 4. Display / Debug Methods -------------------------------------------------------
+    public void printRoomCode(String type) {
+        String code = "?";
+
+        if (type.equals(ENEMY)) {
+            code = "E";
+        } else if (type.equals(MYSTERY)) {
+            code = "M";
+        } else if (type.equals(TREASURE)) {
+            code = "T";
+        } else if (type.equals(REST)) {
+            code = "R";
+        } else if (type.equals(MERCHANT)) {
+            code = "Me";
+        }
+
+        if (code.length() == 1) {
+            System.out.print("[" + code + "] ");
+        } else {
+            System.out.print("[" + code + "]");
+        }
+    }
+
+    public void printGrid() {
+        System.out.println("=== 8x12 SPIRE MAP (Row 7 top -> Row 0 bottom) ===");
+        for (int r = ROWS - 1; r >= 0; r--) {
+            System.out.print("Row " + r + " | ");
+            for (int c = 0; c < COLS; c++) {
+                Node n = this.map[r][c];
+                if (n == null) {
+                    System.out.print(" .  ");
+                } else {
+                    this.printRoomCode(n.getType());
+                }
+            }
+            System.out.println();
+        }
+        System.out.println();
+    }
+
+    private void printConnectorsBetween(int lowerRow, int upperRow) {
+        String[] slots = new String[COLS];
+        for (int c = 0; c < COLS; c++) {
+            slots[c] = "    ";
+        }
+
+        for (int c = 0; c < COLS; c++) {
+            Node src = this.map[lowerRow][c];
+            if (src != null) {
+                ArrayList<Integer> targets = this.adjacencyList.get(src.getId());
+                for (int i = 0; i < targets.size(); i++) {
+                    Node dst = this.findNodeById(targets.get(i));
+                    if (dst != null && dst.getRow() == upperRow) {
+                        int midCol = (src.getCol() + dst.getCol()) / 2;
+                        String symbol = "|";
+
+                        if (dst.getCol() > src.getCol()) {
+                            symbol = "/";
+                        } else if (dst.getCol() < src.getCol()) {
+                            symbol = "\\";
+                        }
+
+                        slots[midCol] = " " + symbol + "  ";
+                    }
+                }
+            }
+        }
+
+        System.out.print("      | ");
+        for (int c = 0; c < COLS; c++) {
+            System.out.print(slots[c]);
+        }
+        System.out.println();
+    }
+
+    public void printGridWithConnectors() {
+        System.out.println("=== 8x12 SPIRE MAP WITH CONNECTORS (Row 7 top -> Row 0 bottom) ===");
+        for (int r = ROWS - 1; r >= 0; r--) {
+            System.out.print("Row " + r + " | ");
+            for (int c = 0; c < COLS; c++) {
+                Node n = this.map[r][c];
+                if (n == null) {
+                    System.out.print(" .  ");
+                } else {
+                    this.printRoomCode(n.getType());
+                }
+            }
+            System.out.println();
+
+            if (r > 0) {
+                this.printConnectorsBetween(r - 1, r);
+            }
+        }
+        System.out.println();
+    }
+
+    public void printAdjacencyList() {
+        System.out.println("=== ADJACENCY LIST ===");
+        for (int i = 0; i < this.allNodes.size(); i++) {
+            Node n = this.allNodes.get(i);
+            ArrayList<Integer> neighbors = this.adjacencyList.get(n.getId());
+            System.out.println(
+                    "Node " + n.getId() + " (r" + n.getRow() + ", c" + n.getCol() + ", " + n.getType() + ") -> " + neighbors
+            );
+        }
+        System.out.println();
+    }
+
+    public void printAdjacencyMatrix() {
+        int total = this.allNodes.size();
+        System.out.println("=== ADJACENCY MATRIX (" + total + "x" + total + ") ===");
+
+        System.out.print("     ");
+        for (int c = 0; c < total; c++) {
+            System.out.printf("%3d", c);
+        }
+        System.out.println();
+
+        for (int r = 0; r < total; r++) {
+            System.out.printf("N%-3d ", r);
+            for (int c = 0; c < total; c++) {
+                System.out.printf("%3d", this.adjacencyMatrix[r][c]);
+            }
+            System.out.println();
+        }
+        System.out.println();
+    }
+}
