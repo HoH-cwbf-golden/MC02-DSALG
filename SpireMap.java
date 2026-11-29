@@ -31,15 +31,40 @@ public class SpireMap {
 
     // 1. Map & Node Generation ---------------------------------------------------------
     public void generateMap() {
-        this.clearMapData();
+        boolean complete;
+        do {
+            this.clearMapData();
+            this.spawnRow(0);
+            complete = true;
 
-        this.spawnRow(0);
-        for (int r = 0; r < ROWS - 1; r++) {
-            this.spawnRow(r + 1);
-            this.connectAdjacentRows(r, r + 1);
-        }
+            for (int r = 0; r < ROWS - 1 && complete; r++) {
+                boolean connected = false;
+                // Retry a row if its random positions or room types cannot be connected.
+                for (int attempt = 0; attempt < 100 && !connected; attempt++) {
+                    this.spawnRow(r + 1);
+                    connected = this.connectAdjacentRows(r, r + 1);
+                    if (!connected) {
+                        this.removeRow(r + 1);
+                    }
+                }
+                complete = connected;
+            }
+        } while (!complete);
 
         this.buildAdjacencyMatrix();
+    }
+
+    // Remove an unsuccessful row before generating a replacement.
+    private void removeRow(int row) {
+        ArrayList<Node> nodes = this.getNodesInRow(row);
+        for (Node node : nodes) {
+            this.map[row][node.getCol()] = null;
+        }
+        for (int i = 0; i < nodes.size(); i++) {
+            this.allNodes.remove(this.allNodes.size() - 1);
+            this.adjacencyList.remove(this.adjacencyList.size() - 1);
+            this.nextId--;
+        }
     }
 
     private void clearMapData() {
@@ -59,7 +84,7 @@ public class SpireMap {
         if (row == 0 || row == ROWS - 1) {
             count = this.rand.nextInt(3) + 3; // 3 to 5 nodes on bottom and top rows
         } else {
-            count = this.rand.nextInt(5) + 4; // 4 to 8 nodes on intermediate rows
+            count = this.rand.nextInt(COLS) + 1; // 1 to 12 nodes on intermediate rows
         }
 
         int[] selectedCols = this.pickSelectedColumns(count);
@@ -87,7 +112,7 @@ public class SpireMap {
         }
 
         for (int i = 0; i < COLS; i++) {
-            int swapIdx = this.rand.nextInt(COLS);
+            int swapIdx = i + this.rand.nextInt(COLS - i);
             int temp = pool[i];
             pool[i] = pool[swapIdx];
             pool[swapIdx] = temp;
@@ -118,125 +143,81 @@ public class SpireMap {
         } else if (row == ROWS - 1) {
             roomType = REST;
         } else {
-            int roll = this.rand.nextInt(100);
-            if (roll < 45) {
-                roomType = ENEMY;
-            } else if (roll < 70) {
-                roomType = MYSTERY;
-            } else if (roll < 82) {
-                roomType = TREASURE;
-            } else if (roll < 92) {
-                roomType = MERCHANT;
-            } else {
-                roomType = REST;
-            }
+            do {
+                int roll = this.rand.nextInt(100);
+                if (roll < 40) {
+                    roomType = ENEMY;
+                } else if (roll < 65) {
+                    roomType = MYSTERY;
+                } else if (roll < 80) {
+                    roomType = TREASURE;
+                } else if (roll < 95) {
+                    roomType = REST;
+                } else {
+                    roomType = MERCHANT;
+                }
+                // Every node on row 6 must lead to a REST node on row 7.
+            } while (row == ROWS - 2 && roomType.equals(REST));
         }
         return roomType;
     }
 
     // 2. Graph Edge Construction -------------------------------------------------------
-    private void connectAdjacentRows(int lowerRow, int upperRow) {
-        ArrayList<Node> currentRow = this.getNodesInRow(lowerRow);
-        ArrayList<Node> nextRow = this.getNodesInRow(upperRow);
-
-        int minNextIndex = 0;
-
-        for (int i = 0; i < currentRow.size(); i++) {
-            Node src = currentRow.get(i);
-
-            ArrayList<Integer> candidates = new ArrayList<>();
-            for (int j = minNextIndex; j < nextRow.size(); j++) {
-                Node dst = nextRow.get(j);
-                int gap = dst.getCol() - src.getCol();
-                if (gap < 0) {
-                    gap = -gap;
-                }
-                if (gap <= 2) {
-                    candidates.add(j);
-                }
-            }
-
-            if (!candidates.isEmpty()) {
-                int edgeCount = this.rand.nextInt(2) + 1;
-                if (edgeCount > candidates.size()) {
-                    edgeCount = candidates.size();
-                }
-
-                for (int k = 0; k < candidates.size(); k++) {
-                    int swapIdx = this.rand.nextInt(candidates.size());
-                    int temp = candidates.get(k);
-                    candidates.set(k, candidates.get(swapIdx));
-                    candidates.set(swapIdx, temp);
-                }
-
-                ArrayList<Integer> chosen = new ArrayList<>();
-                for (int k = 0; k < edgeCount; k++) {
-                    chosen.add(candidates.get(k));
-                }
-
-                for (int a = 0; a < chosen.size(); a++) {
-                    for (int b = a + 1; b < chosen.size(); b++) {
-                        if (chosen.get(a) > chosen.get(b)) {
-                            int temp = chosen.get(a);
-                            chosen.set(a, chosen.get(b));
-                            chosen.set(b, temp);
-                        }
-                    }
-                }
-
-                for (int k = 0; k < chosen.size(); k++) {
-                    Node dst = nextRow.get(chosen.get(k));
-                    this.addEdge(src.getId(), dst.getId());
-                }
-
-                minNextIndex = chosen.get(chosen.size() - 1);
-            }
+    private boolean canConnect(Node src, Node dst) {
+        if (dst.getRow() != src.getRow() + 1 || Math.abs(src.getCol() - dst.getCol()) > 2) {
+            return false;
         }
-
-        // Pass 1: Connect unreached nodes within 2 columns without crossing existing edges
-        this.connectOrphans(currentRow, nextRow, 2);
-
-        // Pass 2: Connect any remaining unreached nodes to closest source without crossing
-        this.connectOrphans(currentRow, nextRow, COLS);
+        String type = src.getType();
+        return !(type.equals(dst.getType()) &&
+                (type.equals(REST) || type.equals(TREASURE) || type.equals(MERCHANT)));
     }
 
-    private void connectOrphans(ArrayList<Node> currentRow, ArrayList<Node> nextRow, int maxGap) {
-        for (int j = 0; j < nextRow.size(); j++) {
-            Node target = nextRow.get(j);
-            boolean hasIncoming = false;
+    private boolean connectAdjacentRows(int lowerRow, int upperRow) {
+        ArrayList<Node> currentRow = this.getNodesInRow(lowerRow);
+        ArrayList<Node> nextRow = this.getNodesInRow(upperRow);
+        boolean[][] failed = new boolean[currentRow.size()][nextRow.size()];
 
-            for (int i = 0; i < currentRow.size(); i++) {
-                Node src = currentRow.get(i);
-                if (this.adjacencyList.get(src.getId()).contains(target.getId())) {
-                    hasIncoming = true;
-                }
-            }
+        // Find non-crossing connections that cover every node in both rows.
+        if (!this.connectAll(currentRow, nextRow, 0, 0, failed)) {
+            return false;
+        }
 
-            if (!hasIncoming) {
-                Node bestSrc = null;
-                int bestGap = COLS + 1;
-
-                for (int i = 0; i < currentRow.size(); i++) {
-                    Node src = currentRow.get(i);
-                    int gap = target.getCol() - src.getCol();
-                    if (gap < 0) {
-                        gap = -gap;
-                    }
-                    if (
-                            gap <= maxGap
-                                    && gap < bestGap
-                                    && !this.wouldCrossExistingEdge(currentRow, nextRow, src, target)
-                    ) {
-                        bestGap = gap;
-                        bestSrc = src;
-                    }
-                }
-
-                if (bestSrc != null) {
-                    this.addEdge(bestSrc.getId(), target.getId());
+        // Add optional random branches, but only if they follow all rules.
+        for (Node src : currentRow) {
+            for (Node dst : nextRow) {
+                if (this.rand.nextInt(4) == 0 && this.canConnect(src, dst)
+                        && !this.wouldCrossExistingEdge(currentRow, nextRow, src, dst)) {
+                    this.addEdge(src.getId(), dst.getId());
                 }
             }
         }
+        return true;
+    }
+
+    // Try connecting the rows from left to right. Moving both indices gives
+    // separate paths; moving only one allows branches or merges.
+    private boolean connectAll(ArrayList<Node> currentRow, ArrayList<Node> nextRow,
+                               int i, int j, boolean[][] failed) {
+        if (i >= currentRow.size() || j >= nextRow.size() || failed[i][j]) {
+            return false;
+        }
+        Node src = currentRow.get(i);
+        Node dst = nextRow.get(j);
+        if (!this.canConnect(src, dst)) {
+            failed[i][j] = true;
+            return false;
+        }
+
+        // Add edges only when a complete valid connection has been found.
+        if ((i == currentRow.size() - 1 && j == nextRow.size() - 1)
+                || this.connectAll(currentRow, nextRow, i + 1, j + 1, failed)
+                || this.connectAll(currentRow, nextRow, i + 1, j, failed)
+                || this.connectAll(currentRow, nextRow, i, j + 1, failed)) {
+            this.addEdge(src.getId(), dst.getId());
+            return true;
+        }
+        failed[i][j] = true;
+        return false;
     }
 
     private boolean wouldCrossExistingEdge(
