@@ -289,71 +289,189 @@ public class SpireMap {
     }
 
     // 3. Traversal Algorithms (DFS & BFS) ----------------------------------------------
-    public void runDfsFromStart() {
-        System.out.println("=== DFS TRAVERSAL (From Row 0 Start Nodes) ===");
-        int total = this.allNodes.size();
-        boolean[] visited = new boolean[total];
-        ArrayList<Integer> order = new ArrayList<>();
+    public static final int MOST_TREASURE = 1;
+    public static final int MOST_MYSTERY = 2;
+    public static final int SAFEST_ROUTE = 3;
+    public static final int MOST_DANGEROUS = 4;
 
-        ArrayList<Node> startNodes = this.getNodesInRow(0);
-        for (int i = 0; i < startNodes.size(); i++) {
-            int startId = startNodes.get(i).getId();
-            if (!visited[startId]) {
-                this.dfsRecursive(startId, visited, order);
-            }
+    private static class PathState {
+        private int currentId;
+        private ArrayList<Integer> path;
+        private int treasureCount;
+        private int mysteryCount;
+        private int enemyCount;
+
+        public PathState(Node startNode) {
+            this.currentId = startNode.getId();
+            this.path = new ArrayList<>();
+            this.path.add(startNode.getId());
+            this.treasureCount = 0;
+            this.mysteryCount = 0;
+            this.enemyCount = 0;
+
+            this.addNodeCount(startNode);
         }
 
-        System.out.println("Visit order: " + order);
-        System.out.println();
+        public PathState(PathState prev, Node nextNode) {
+            this.currentId = nextNode.getId();
+            this.path = new ArrayList<>();
+            for (int i = 0; i < prev.path.size(); i++) {
+                this.path.add(prev.path.get(i));
+            }
+            this.path.add(nextNode.getId());
+            this.treasureCount = prev.treasureCount;
+            this.mysteryCount = prev.mysteryCount;
+            this.enemyCount = prev.enemyCount;
+
+            this.addNodeCount(nextNode);
+        }
+
+        private void addNodeCount(Node node) {
+            String type = node.getType();
+            if (type.equals(TREASURE)) {
+                this.treasureCount++;
+            } else if (type.equals(MYSTERY)) {
+                this.mysteryCount++;
+            } else if (type.equals(ENEMY)) {
+                this.enemyCount++;
+            }
+        }
     }
 
-    private void dfsRecursive(int currentId, boolean[] visited, ArrayList<Integer> order) {
-        visited[currentId] = true;
-        order.add(currentId);
+    private boolean isBetter(PathState candidate, PathState best, int criteria) {
+        boolean better = false;
 
-        ArrayList<Integer> neighbors = this.adjacencyList.get(currentId);
-        for (int i = 0; i < neighbors.size(); i++) {
-            int nextId = neighbors.get(i);
-            if (!visited[nextId]) {
-                this.dfsRecursive(nextId, visited, order);
-            }
+        if (best == null) {
+            better = true;
+        } else if (criteria == MOST_TREASURE) {
+            better = candidate.treasureCount > best.treasureCount;
+        } else if (criteria == MOST_MYSTERY) {
+            better = candidate.mysteryCount > best.mysteryCount;
+        } else if (criteria == SAFEST_ROUTE) {
+            better = candidate.enemyCount < best.enemyCount;
+        } else if (criteria == MOST_DANGEROUS) {
+            better = candidate.enemyCount > best.enemyCount;
         }
+
+        return better;
+    }
+
+    public void runDfsFromStart() {
+        this.findRouteDFS(MOST_TREASURE);
+        this.findRouteDFS(MOST_MYSTERY);
+        this.findRouteDFS(SAFEST_ROUTE);
+        this.findRouteDFS(MOST_DANGEROUS);
     }
 
     public void runBfsFromStart() {
-        System.out.println("=== BFS TRAVERSAL (From Row 0 Start Nodes) ===");
-        int total = this.allNodes.size();
-        boolean[] visited = new boolean[total];
-        Queue<Integer> queue = new LinkedList<>();
-        ArrayList<Integer> order = new ArrayList<>();
+        this.findRouteBFS(MOST_TREASURE);
+        this.findRouteBFS(MOST_MYSTERY);
+        this.findRouteBFS(SAFEST_ROUTE);
+        this.findRouteBFS(MOST_DANGEROUS);
+    }
+
+    public void findRouteDFS(int criteria) {
+        long startTime = System.nanoTime();
+        PathState[] best = new PathState[1];
 
         ArrayList<Node> startNodes = this.getNodesInRow(0);
         for (int i = 0; i < startNodes.size(); i++) {
-            int startId = startNodes.get(i).getId();
-            if (!visited[startId]) {
-                visited[startId] = true;
-                queue.add(startId);
+            Node start = startNodes.get(i);
+            this.dfsRouteHelper(new PathState(start), criteria, best);
+        }
+
+        long elapsed = System.nanoTime() - startTime;
+        this.printRouteResult("DFS", criteria, best[0], elapsed);
+    }
+
+    private void dfsRouteHelper(PathState current, int criteria, PathState[] best) {
+        Node currNode = this.findNodeById(current.currentId);
+        if (currNode != null && currNode.getRow() == ROWS - 1) {
+            if (this.isBetter(current, best[0], criteria)) {
+                best[0] = current;
             }
+            return;
+        }
+
+        ArrayList<Integer> neighbors = this.adjacencyList.get(current.currentId);
+        for (int i = 0; i < neighbors.size(); i++) {
+            int nextId = neighbors.get(i);
+            Node nextNode = this.findNodeById(nextId);
+            if (nextNode != null) {
+                this.dfsRouteHelper(new PathState(current, nextNode), criteria, best);
+            }
+        }
+    }
+
+    public void findRouteBFS(int criteria) {
+        long startTime = System.nanoTime();
+        PathState best = null;
+        Queue<PathState> queue = new LinkedList<>();
+
+        ArrayList<Node> startNodes = this.getNodesInRow(0);
+        for (int i = 0; i < startNodes.size(); i++) {
+            Node start = startNodes.get(i);
+            queue.add(new PathState(start));
         }
 
         while (!queue.isEmpty()) {
-            int currentId = queue.poll();
-            order.add(currentId);
+            PathState current = queue.poll();
+            Node currNode = this.findNodeById(current.currentId);
 
-            ArrayList<Integer> neighbors = this.adjacencyList.get(currentId);
-            for (int i = 0; i < neighbors.size(); i++) {
-                int nextId = neighbors.get(i);
-                if (!visited[nextId]) {
-                    visited[nextId] = true;
-                    queue.add(nextId);
+            if (currNode != null && currNode.getRow() == ROWS - 1) {
+                if (this.isBetter(current, best, criteria)) {
+                    best = current;
+                }
+            } else {
+                ArrayList<Integer> neighbors = this.adjacencyList.get(current.currentId);
+                for (int i = 0; i < neighbors.size(); i++) {
+                    int nextId = neighbors.get(i);
+                    Node nextNode = this.findNodeById(nextId);
+                    if (nextNode != null) {
+                        queue.add(new PathState(current, nextNode));
+                    }
                 }
             }
         }
 
-        System.out.println("Visit order: " + order);
-        System.out.println();
+        long elapsed = System.nanoTime() - startTime;
+        this.printRouteResult("BFS", criteria, best, elapsed);
     }
 
+    private void printRouteResult(String algo, int criteria, PathState result, long nanoTime) {
+        String label = "Unknown";
+        if (criteria == MOST_TREASURE) {
+            label = "Most Treasure";
+        } else if (criteria == MOST_MYSTERY) {
+            label = "Most Mystery";
+        } else if (criteria == SAFEST_ROUTE) {
+            label = "Safest Route";
+        } else if (criteria == MOST_DANGEROUS) {
+            label = "Most Dangerous";
+        }
+
+        System.out.println("=== " + algo + " - " + label + " ===");
+        if (result == null) {
+            System.out.println("No valid route found.");
+            System.out.println();
+            return;
+        }
+
+        System.out.print("Route: ");
+        for (int i = 0; i < result.path.size(); i++) {
+            Node n = this.findNodeById(result.path.get(i));
+            if (n != null) {
+                System.out.print("N" + n.getId() + " (r" + n.getRow() + ", c" + n.getCol() + ", " + n.getType() + ")");
+                if (i < result.path.size() - 1) {
+                    System.out.print(" -> ");
+                }
+            }
+        }
+        System.out.println();
+        System.out.println("Treasure: " + result.treasureCount + " | Mystery: " + result.mysteryCount + " | Enemy: " + result.enemyCount);
+        System.out.println("Runtime: " + nanoTime + " ns (" + (nanoTime / 1000000.0) + " ms)");
+        System.out.println();
+    }
     // 4. Display / Debug Methods -------------------------------------------------------
     public void printRoomCode(String type) {
         String code = "?";
