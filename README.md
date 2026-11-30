@@ -5,7 +5,7 @@ CCDSALG Term 1, AY 2026–2027
 Section: S40B
 
 | Olvina, Lenard Matthew Olvina | Main, Nodes, and Map Generation |
-| Dasal, Ralph Joshua Emmanuel Dasal | Fixed Map Generation |
+| Dasal, Ralph Joshua Emmanuel Dasal | Map Generation |
 | Diamitas, David | Traversal Algorithms |
 
 Project Description
