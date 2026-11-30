@@ -1,0 +1,200 @@
+=== 8x12 SPIRE MAP (Row 7 top -> Row 0 bottom) ===
+Row 7 |  .   .   .  [R]  .   .   .   .  [R]  .  [R] [R]
+Row 6 |  .  [Me][T]  .  [E]  .   .   .   .  [E]  .  [E]
+Row 5 | [M] [E]  .  [M]  .  [M] [M] [M] [M]  .  [M] [E]
+Row 4 | [E] [E] [M]  .  [T] [M] [E] [E] [M] [M] [M] [M]
+Row 3 | [E] [M] [R]  .  [E] [E] [T] [E]  .  [M]  .   .
+Row 2 |  .  [T] [T]  .  [R] [E]  .  [M]  .   .   .   .
+Row 1 |  .   .  [M] [M]  .   .   .   .   .  [T]  .   .
+Row 0 |  .   .   .  [E]  .   .   .   .   .   .  [E] [E]
+
+=== ADJACENCY LIST ===
+Node 0 (r0, c3, ENEMY) -> [4, 3]
+Node 1 (r0, c10, ENEMY) -> [5]
+Node 2 (r0, c11, ENEMY) -> [5]
+Node 3 (r1, c2, MYSTERY) -> [6]
+Node 4 (r1, c3, MYSTERY) -> [9, 8, 7, 6]
+Node 5 (r1, c9, TREASURE) -> [10]
+Node 6 (r2, c1, TREASURE) -> [11]
+Node 7 (r2, c2, TREASURE) -> [13, 12]
+Node 8 (r2, c4, REST) -> [14]
+Node 9 (r2, c5, ENEMY) -> [15]
+Node 10 (r2, c7, MYSTERY) -> [18, 17, 16]
+Node 11 (r3, c0, ENEMY) -> [19, 20]
+Node 12 (r3, c1, MYSTERY) -> [20, 21]
+Node 13 (r3, c2, REST) -> [21]
+Node 14 (r3, c4, ENEMY) -> [22]
+Node 15 (r3, c5, ENEMY) -> [23, 24]
+Node 16 (r3, c6, TREASURE) -> [24]
+Node 17 (r3, c7, ENEMY) -> [25]
+Node 18 (r3, c9, MYSTERY) -> [29, 28, 27, 26]
+Node 19 (r4, c0, ENEMY) -> [30]
+Node 20 (r4, c1, ENEMY) -> [31, 30]
+Node 21 (r4, c2, MYSTERY) -> [32, 31]
+Node 22 (r4, c4, TREASURE) -> [33, 32]
+Node 23 (r4, c5, MYSTERY) -> [34]
+Node 24 (r4, c6, ENEMY) -> [35, 34, 36]
+Node 25 (r4, c7, ENEMY) -> [36]
+Node 26 (r4, c8, MYSTERY) -> [37, 36]
+Node 27 (r4, c9, MYSTERY) -> [38]
+Node 28 (r4, c10, MYSTERY) -> [38]
+Node 29 (r4, c11, MYSTERY) -> [38]
+Node 30 (r5, c0, MYSTERY) -> [39]
+Node 31 (r5, c1, ENEMY) -> [40, 39]
+Node 32 (r5, c3, MYSTERY) -> [41]
+Node 33 (r5, c5, MYSTERY) -> [41]
+Node 34 (r5, c6, MYSTERY) -> [41]
+Node 35 (r5, c7, MYSTERY) -> [42]
+Node 36 (r5, c8, MYSTERY) -> [42]
+Node 37 (r5, c10, MYSTERY) -> [43]
+Node 38 (r5, c11, ENEMY) -> [43]
+Node 39 (r6, c1, MERCHANT) -> [44]
+Node 40 (r6, c2, TREASURE) -> [44]
+Node 41 (r6, c4, ENEMY) -> [44]
+Node 42 (r6, c9, ENEMY) -> [45]
+Node 43 (r6, c11, ENEMY) -> [47, 46]
+Node 44 (r7, c3, REST) -> []
+Node 45 (r7, c8, REST) -> []
+Node 46 (r7, c10, REST) -> []
+Node 47 (r7, c11, REST) -> []
+
+=== ADJACENCY MATRIX (48x48) ===
+       0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
+N0     0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N1     0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N2     0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N3     0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N4     0  0  0  0  0  0  1  1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N5     0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N6     0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N7     0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N8     0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N9     0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N10    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N11    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N12    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N13    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N14    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N15    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N16    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N17    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N18    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N19    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N20    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N21    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N22    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N23    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0  0  0
+N24    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  1  0  0  0  0  0  0  0  0  0  0  0
+N25    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0  0  0
+N26    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0  0  0  0
+N27    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0
+N28    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0
+N29    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0
+N30    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0  0  0
+N31    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1  0  0  0  0  0  0  0
+N32    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0
+N33    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0
+N34    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0  0
+N35    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0
+N36    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0  0
+N37    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0
+N38    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0  0
+N39    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0
+N40    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0
+N41    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0  0
+N42    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  0  0
+N43    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  1  1
+N44    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N45    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N46    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+N47    0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0  0
+
+
+============================================================
+                       WARM-UP RUN
+============================================================
+
+=== DFS - Most Treasure ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N31 (r5, c1, ENEMY) -> N40 (r6, c2, TREASURE) -> N44 (r7, c3, REST)
+Treasure: 2 | Mystery: 2 | Enemy: 2
+Runtime: 2171300 ns (2.1713 ms)
+
+=== DFS - Most Mystery ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N12 (r3, c1, MYSTERY) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 4 | Enemy: 2
+Runtime: 287900 ns (0.2879 ms)
+
+=== DFS - Safest Route ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 3 | Enemy: 2
+Runtime: 264900 ns (0.2649 ms)
+
+=== DFS - Most Dangerous ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N9 (r2, c5, ENEMY) -> N15 (r3, c5, ENEMY) -> N24 (r4, c6, ENEMY) -> N35 (r5, c7, MYSTERY) -> N42 (r6, c9, ENEMY) -> N45 (r7, c8, REST)
+Treasure: 0 | Mystery: 2 | Enemy: 5
+Runtime: 253000 ns (0.253 ms)
+
+=== BFS - Most Treasure ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N31 (r5, c1, ENEMY) -> N40 (r6, c2, TREASURE) -> N44 (r7, c3, REST)
+Treasure: 2 | Mystery: 2 | Enemy: 2
+Runtime: 295200 ns (0.2952 ms)
+
+=== BFS - Most Mystery ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N12 (r3, c1, MYSTERY) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 4 | Enemy: 2
+Runtime: 193300 ns (0.1933 ms)
+
+=== BFS - Safest Route ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 3 | Enemy: 2
+Runtime: 183800 ns (0.1838 ms)
+
+=== BFS - Most Dangerous ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N9 (r2, c5, ENEMY) -> N15 (r3, c5, ENEMY) -> N24 (r4, c6, ENEMY) -> N35 (r5, c7, MYSTERY) -> N42 (r6, c9, ENEMY) -> N45 (r7, c8, REST)
+Treasure: 0 | Mystery: 2 | Enemy: 5
+Runtime: 203100 ns (0.2031 ms)
+
+
+============================================================
+                       FINAL RESULTS
+============================================================
+
+=== DFS - Most Treasure ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N31 (r5, c1, ENEMY) -> N40 (r6, c2, TREASURE) -> N44 (r7, c3, REST)
+Treasure: 2 | Mystery: 2 | Enemy: 2
+Runtime: 129400 ns (0.1294 ms)
+
+=== DFS - Most Mystery ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N12 (r3, c1, MYSTERY) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 4 | Enemy: 2
+Runtime: 147300 ns (0.1473 ms)
+
+=== DFS - Safest Route ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 3 | Enemy: 2
+Runtime: 142000 ns (0.142 ms)
+
+=== DFS - Most Dangerous ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N9 (r2, c5, ENEMY) -> N15 (r3, c5, ENEMY) -> N24 (r4, c6, ENEMY) -> N35 (r5, c7, MYSTERY) -> N42 (r6, c9, ENEMY) -> N45 (r7, c8, REST)
+Treasure: 0 | Mystery: 2 | Enemy: 5
+Runtime: 130500 ns (0.1305 ms)
+
+=== BFS - Most Treasure ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N31 (r5, c1, ENEMY) -> N40 (r6, c2, TREASURE) -> N44 (r7, c3, REST)
+Treasure: 2 | Mystery: 2 | Enemy: 2
+Runtime: 157800 ns (0.1578 ms)
+
+=== BFS - Most Mystery ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N12 (r3, c1, MYSTERY) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 4 | Enemy: 2
+Runtime: 164700 ns (0.1647 ms)
+
+=== BFS - Safest Route ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N7 (r2, c2, TREASURE) -> N13 (r3, c2, REST) -> N21 (r4, c2, MYSTERY) -> N32 (r5, c3, MYSTERY) -> N41 (r6, c4, ENEMY) -> N44 (r7, c3, REST)
+Treasure: 1 | Mystery: 3 | Enemy: 2
+Runtime: 141800 ns (0.1418 ms)
+
+=== BFS - Most Dangerous ===
+Route: N0 (r0, c3, ENEMY) -> N4 (r1, c3, MYSTERY) -> N9 (r2, c5, ENEMY) -> N15 (r3, c5, ENEMY) -> N24 (r4, c6, ENEMY) -> N35 (r5, c7, MYSTERY) -> N42 (r6, c9, ENEMY) -> N45 (r7, c8, REST)
+Treasure: 0 | Mystery: 2 | Enemy: 5
+Runtime: 263100 ns (0.2631 ms)
