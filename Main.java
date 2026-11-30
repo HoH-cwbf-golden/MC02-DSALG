@@ -8,5 +8,7 @@ public class Main {
         STSmap.printAdjacencyList();
         STSmap.printAdjacencyMatrix();
 
+        STSmap.runDfsFromStart();
+        STSmap.runBfsFromStart();
     }
 }
